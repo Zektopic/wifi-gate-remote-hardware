@@ -1,6 +1,11 @@
 (version 1)
 
-# The gate controller's wires stay 2 mm away from everything on the USB side.
-(rule "Gate contacts isolated from logic"
+# The gate controller's wires stay 2 mm away from everything else, the supply included.
+(rule "Gate contacts isolated from logic and supply"
 	(constraint clearance (min 2.0mm))
 	(condition "A.NetClass == 'Contacts' && B.NetClass != 'Contacts'"))
+
+# The solder jumper's own pads sit 0.3 mm apart, all three belong to the gate's STOP circuit.
+(rule "STOP jumper pads"
+	(constraint clearance (min 0.25mm))
+	(condition "A.memberOfFootprint('JP2') && (B.memberOfFootprint('JP2') || B.NetClass == 'Contacts')"))
