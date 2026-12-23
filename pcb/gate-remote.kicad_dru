@@ -1,0 +1,6 @@
+(version 1)
+
+# The gate controller's wires stay 2 mm away from everything on the USB side.
+(rule "Gate contacts isolated from logic"
+	(constraint clearance (min 2.0mm))
+	(condition "A.NetClass == 'Contacts' && B.NetClass != 'Contacts'"))
