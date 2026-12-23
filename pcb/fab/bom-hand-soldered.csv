@@ -1,6 +1,15 @@
-Designator,Part,Qty
-J1,"PT 1,5/ 6-3,5-H (1984659)",1
-SW1,6x6x9.5 mm tactile switch,1
-SW2,6x6x9.5 mm tactile switch,1
-SW3,6x6x9.5 mm tactile switch,1
-U1,ESP32-C3 SuperMini (4 MB),1
+Designator,Part,Qty,When
+J1,"Screw terminal 3.5 mm 7-way (Phoenix PT 1,5/ 7-3,5-H or same footprint)",1,always
+J2,"Screw terminal 3.5 mm 2-way (Phoenix PT 1,5/ 2-3,5-H or same footprint)",1,always
+"SW1,SW2,SW3",6x6x9.5 mm tactile switch,3,always
+U1,ESP32-C3 SuperMini (4 MB) with two 1x8 2.54 mm pin headers,1,always
+JP1,2-pin 2.54 mm header with jumper cap,1,always
+U2,"LM2596 adjustable step-down module, 43 x 21 mm, with 4 header pins",1,12 or 24 V DC
+U2,"LM2596HV adjustable step-down module, 43 x 21 mm, with 4 header pins",1,24 V AC
+C4,"470 uF 35 V electrolytic, 10 x 16 mm, 5 mm pitch (for example Rubycon 35YXJ470M10X16)",1,12 or 24 V DC
+C4,"220 uF 63 V electrolytic, 10 x 16 mm, 5 mm pitch (for example Rubycon 63PX220MEFC10X16)",1,24 V AC
+D1,SS210 (LCSC C14996),1,always
+D4,wire link,1,12 or 24 V DC
+"D2,D3,D4",SS210 (LCSC C14996),3,24 V AC
+"R41,R42,R43","10k 0805 for 24 V, 4.7k for 12 V, 2.2k for 5 V inputs",3,only for weak gate inputs
+"C41,C42,C43",10 nF 50 V 0603,3,only for weak gate inputs
