@@ -1,0 +1,51 @@
+{
+ "status": "board v1.0, final layout",
+ "comment": "Numbers from the PCB's mechanical notes. Origin top-left, X right, Y DOWN, seen from the component side. Heights are above the board's top face.",
+ "board": {
+  "w": 24.0,
+  "d": 75.0,
+  "t": 1.6,
+  "r": 3.0
+ },
+ "cutouts": [
+  {"x0": 0, "y0": 4.3, "x1": 5.0, "y1": 15.3}
+ ],
+ "side_room": {
+  "left": 1.5
+ },
+ "under_max": 3.0,
+ "holes": [
+  {"x": 2.8, "y": 21.9, "d": 2.2, "peg": true},
+  {"x": 21.2, "y": 21.9, "d": 2.2},
+  {"x": 2.8, "y": 62.7, "d": 2.2},
+  {"x": 21.2, "y": 62.7, "d": 2.2}
+ ],
+ "switches": [
+  {"name": "up", "x": 5.0, "y": 29.3, "top": 9.5},
+  {"name": "stop", "x": 5.0, "y": 42.3, "top": 9.5},
+  {"name": "down", "x": 5.0, "y": 55.3, "top": 9.5}
+ ],
+ "openings": [
+  {"name": "usb", "edge": "right", "pos": 9.8, "width": 13.5, "z0": 1.4, "z1": 9.2},
+  {"name": "wires", "edge": "bottom", "pos": 12.0, "width": 20.0, "z0": 0.3, "z1": 7.0}
+ ],
+ "leds": [
+  {"x": 6.7, "y": 22.8, "w": 3.4, "h": 2.0},
+  {"x": 6.7, "y": 35.8, "w": 3.4, "h": 2.0},
+  {"x": 6.7, "y": 48.8, "w": 3.4, "h": 2.0}
+ ],
+ "pinholes": [],
+ "parts": [
+  {"name": "module_pcb", "x0": -1.35, "y0": 0.8, "x1": 21.35, "y1": 18.8, "z": 2.5, "h": 3.75},
+  {"name": "module_usb", "x0": 15.3, "y0": 5.3, "x1": 22.65, "y1": 14.3, "z": 3.7, "h": 6.95},
+  {"name": "module_pins_top", "x0": 0.85, "y0": 0.9, "x1": 21.15, "y1": 3.45, "z": 0, "h": 5.3},
+  {"name": "module_pins_bottom", "x0": 0.85, "y0": 16.15, "x1": 21.15, "y1": 18.7, "z": 0, "h": 5.3},
+  {"name": "terminal_block", "x0": 1.5, "y0": 65.75, "x1": 23.1, "y1": 73.4, "z": 0, "h": 9.2},
+  {"name": "relay_up", "x0": 9.2, "y0": 26.05, "x1": 19.2, "y1": 32.55, "z": 0, "h": 5.6},
+  {"name": "relay_stop", "x0": 9.2, "y0": 39.05, "x1": 19.2, "y1": 45.55, "z": 0, "h": 5.6},
+  {"name": "relay_down", "x0": 9.2, "y0": 52.05, "x1": 19.2, "y1": 58.55, "z": 0, "h": 5.6},
+  {"name": "switch_up", "x0": 2.0, "y0": 25.8, "x1": 8.0, "y1": 32.8, "z": 0, "h": 3.5},
+  {"name": "switch_stop", "x0": 2.0, "y0": 38.8, "x1": 8.0, "y1": 45.8, "z": 0, "h": 3.5},
+  {"name": "switch_down", "x0": 2.0, "y0": 51.8, "x1": 8.0, "y1": 58.8, "z": 0, "h": 3.5}
+ ]
+}
