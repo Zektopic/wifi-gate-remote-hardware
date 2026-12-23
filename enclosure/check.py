@@ -41,11 +41,27 @@ else:
     say(False, f"PCB 3D model not found at {model}")
 usb = next(p for p in b["parts"] if p["name"] == "module_usb")
 uy, uz = (usb["y0"] + usb["y1"]) / 2, b["t"] + (usb["z"] + usb["h"]) / 2
-solid["USB plug body 12.5 x 7"] = e.box(usb["x1"] + 0.1, uy - 6.25, uz - 3.5, usb["x1"] + 20, uy + 6.25, uz + 3.5)
-for p in b["parts"]:
-    if p["name"].startswith("module"):   # makers differ, so keep slack on the sides and above
-        k, t = 0.5, b["t"]
-        solid[p["name"] + " with 0.5 mm slack"] = e.box(p["x0"] - k, p["y0"] - k, t + p["z"], p["x1"] + k, p["y1"] + k, t + p["h"] + k)
+hole = next(o for o in b["openings"] if o["name"] == "usb")
+inside = b["cav"][2] if hole.get("closed") else usb["x1"] + 35
+
+
+def plug(end):
+    return e.box(usb["x1"] + 0.1, uy - 6.25, uz - 3.5, end, uy + 6.25, uz + 3.5)
+
+
+solid["way of a 12.5 x 7 mm USB plug"] = plug(inside)
+for p in b["parts"]:      # makers differ, so keep slack on the sides and above
+    k = next((v for n, v in b.get("slack", {}).items() if p["name"].startswith(n)), 0)
+    if k:
+        t = b["t"]
+        solid[f'{p["name"]} with {k} mm slack'] = e.box(p["x0"] - k, p["y0"] - k, t + p["z"], p["x1"] + k, p["y1"] + k, t + p["h"] + k)
+if hole.get("closed"):
+    hole["closed"] = False
+    cut = {"base": e.make_base(b, z), "lid": e.make_lid(b, z)}
+    hole["closed"] = True
+    say(all(vol(q, plug(usb["x1"] + 35)) < 1e-3 for q in cut.values()), "USB plug passes the wall once its cover is cut out")
+    say(sum(vol(q, plug(usb["x1"] + 35)) for q in (parts["base"], parts["lid"])) > 20, "USB opening is closed as printed")
+    say(all(q.solids().size() == 1 and q.val().isValid() for q in cut.values()), "case stays in one piece with the cover cut out")
 for (n, p), (m, q) in itertools.product(parts.items(), solid.items()):
     v = vol(p, q)
     say(v < 1e-3, f"{n} clear of {m}" + ("" if v < 1e-3 else f": overlap {v:.2f} mm3")) if v >= 1e-3 else None

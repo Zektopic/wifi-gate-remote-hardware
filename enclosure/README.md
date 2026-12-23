@@ -1,11 +1,13 @@
 # Printed case for the gate remote
 
-Two shells and three push buttons, sized around board v1.0. Outside size 31.3 x 80.8 x 23.2 mm, plus 1.6 mm of button.
+Two shells and three push buttons, sized around board v2.0. Outside size 55.3 x 87.8 x 28.4 mm, plus 1.6 mm of button.
 
 ![Assembled case](images/assembled.png)
 ![Exploded view](images/exploded.png)
 
-**Not test printed yet.** The fit was checked in CAD only, against the 3D model of the board. Print the base and one button first, and try them with your board and your ESP32-C3 SuperMini, since those modules differ between makers.
+**Not test printed yet.** The fit was checked in CAD only, against the 3D model of the board. Print the base and one button first, and try them with your board, your ESP32-C3 SuperMini and your LM2596 module, since those differ between makers.
+
+The case for board v1.0 is in this repo's history. It does not fit v2.0.
 
 ## Files
 
@@ -21,7 +23,7 @@ Two shells and three push buttons, sized around board v1.0. Outside size 31.3 x 
 
 ## Printing
 
-- PETG or ASA. PLA softens in a hot spot, so avoid it near a gate motor or in the sun.
+- PETG or ASA. The LM2596 gives off some heat and PLA softens in a hot spot, so don't use PLA.
 - 0.2 mm layers, 0.4 mm nozzle, 3 walls, 20 % infill or more.
 - No supports. The STL files already lie the right way up: base on its floor, lid on its top face, buttons on their flange.
 - Use a light colour for the lid if you want to see the three status lights. They shine through a 0.4 mm skin just above each button.
@@ -29,23 +31,26 @@ Two shells and three push buttons, sized around board v1.0. Outside size 31.3 x 
 
 ## Assembly
 
-You need three M2 x 12 mm pan head screws. They cut their own thread in the lid posts, so turn them gently.
+You need two M2 x 12 mm pan head screws. They cut their own thread in the lid posts, so turn them gently.
 
-1. Wire the terminal block first. Its screws are only reachable with the case open.
-2. Lay the lid face down and drop the three buttons in, arrows facing out.
-3. Lower the board onto the lid posts, parts facing down, with the switches over the buttons and the cables in the end slot.
-4. Put the base on top. The printed peg goes through the hole next to the antenna, and the end by the module clicks shut.
-5. Drive the three screws in from the base side.
+1. Finish the board first, as `../pcb/README.md` says: set the LM2596 to 5.1 V, flash over USB, then fit the JP1 cap. None of these can be reached with the case shut.
+2. Wire both terminal blocks. Their screws are also only reachable with the case open.
+3. Lay the lid face down and drop the three buttons in, arrows facing out.
+4. Lower the board onto the lid posts, parts facing down, with the switches over the buttons and the cables in the end slot.
+5. Put the base on top. Its two printed pegs go through the holes at the SuperMini end, and that end clicks shut.
+6. Drive the two screws in from the base side, at the terminal end.
 
-Undo the three screws and pull the module end apart to open it.
+To open it, switch off the gate's supply, undo the two screws and pull the SuperMini end apart.
 
 ## How it works
 
+- **USB is closed on purpose.** The JP1 cap has to come off before USB goes in, and it sits inside the case. So the wall by the USB port is a 0.8 mm cover, and opening the case gives you both. After the first flash, update over Wi-Fi.
+- **Running from USB instead of the gate?** Leave the JP1 cap off and cut the cover out with a knife, along the recess you can see from inside. The port sits 28 mm behind the wall, and the hole takes a plug body up to 12.5 x 7 mm. To print it open, remove `"closed": true` from `board.json` and export again.
+- **Cooling:** slots above and beside the LM2596. Keep them clear.
 - **Buttons:** each cap rests on the board's own switch, which springs it back. A flange inside the lid stops it falling out, and the oblong shape stops it turning.
 - **Antenna:** the hole nearest the antenna gets a printed peg instead of a screw, so no metal sits beside it. Print the case in plain plastic, not a carbon or metal filled one.
-- **USB-C:** the opening takes a plug body up to about 12.5 x 7 mm. It is placed for a SuperMini soldered on 2.5 mm pin headers. In taller sockets the port sits 6 mm higher, so change `usb` in `board.json` and export again.
-- **Factory reset:** there is no hole for the BOOT button, because its place differs between SuperMini makers. Open the case to reach it, or measure yours and add it to `pinholes` in `board.json`, for example `{"x": 8, "y": 6, "d": 2}`.
-- **Weather:** this case is not sealed. It is meant for indoors or inside the gate controller's own dry box. Rain can get in at the cable slot, the USB opening and around the buttons.
+- **Factory reset:** open the case to reach the BOOT button. Its place differs between SuperMini makers. Once you've measured yours, you can add a hole through `pinholes` in `board.json`, for example `{"x": 8, "y": 6, "d": 2}`.
+- **Weather:** this case is not sealed, and rain can get in at the slots and the cables. Keep it indoors or inside the gate controller's own dry box.
 
 ## Rebuilding
 

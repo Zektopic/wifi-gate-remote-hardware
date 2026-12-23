@@ -20,7 +20,7 @@ GAP = 0.5                 # board edge to wall
 HEAD = 0.8                # air above the tallest part
 LIP_T, LIP_H = 1.1, 2.0   # tongue on the base that locates the lid
 FIT = 0.2                 # clearance per side, lid to tongue
-SNAP, SNAP_L = 0.45, 12.0 # catch ridge on the tongue at the module end
+SNAP = 0.45               # catch ridge on the tongue at the module end
 CAV_R = 1.0               # inner corners, tight so a square module corner fits
 # M2 screws, driven from below through base and board into the lid posts
 POST_D = 4.2              # posts where they touch the board
@@ -32,6 +32,8 @@ PILOT_L = 8.0
 PEG_D = 1.9               # printed peg used in place of a screw near the antenna
 RIB = 1.2                 # ribs that tie the lid posts to the side walls
 SKIN = 0.4                # plastic left over the lights
+KNOCK = 0.8               # plastic left over a closed opening, to cut out with a knife
+VENT_W, VENT_GAP = 1.8, 2.2   # cooling slots and the bars between them
 # buttons
 BTN_X, BTN_Y, BTN_R = 11.0, 7.6, 2.0
 BTN_FIT = 0.3             # clearance per side, cap to guide
@@ -51,7 +53,7 @@ def load(path):
     for key in ("holes", "switches", "leds", "pinholes"):
         for i in b.get(key, []):
             i["y"] = d - i["y"]
-    for key in ("parts", "cutouts"):
+    for key in ("parts", "cutouts", "vents"):
         for i in b.get(key, []):
             i["y0"], i["y1"] = d - i["y1"], d - i["y0"]
     for o in b["openings"]:
@@ -99,13 +101,39 @@ def shell(b, grow, z0, z1):
 
 
 def opening(b, o):
-    """Cutter for a hole in one side wall. Reaches from outside to just inside the wall."""
+    """Cutter for a hole in one side wall. A closed one stops short of the outer face."""
     cx0, cy0, cx1, cy1 = b["cav"]
-    a, h, out, ins = o["pos"], o["width"] / 2, WALL + 1, 0.3
+    out = WALL - KNOCK if o.get("closed") else WALL + 1
+    a, h, ins = o["pos"], o["width"] / 2, 0.3
     x0, y0, x1, y1 = {
         "left": (cx0 - out, a - h, cx0 + ins, a + h), "right": (cx1 - ins, a - h, cx1 + out, a + h),
         "bottom": (a - h, cy0 - out, a + h, cy0 + ins), "top": (a - h, cy1 - ins, a + h, cy1 + out)}[o["edge"]]
     return box(x0, y0, o["z0"], x1, y1, o["z1"])
+
+
+def slots(v, z0, z1):
+    """Cooling slots across a rectangle of the lid or the floor, no support needed."""
+    x0, y0, x1, y1 = v["x0"], v["y0"], v["x1"], v["y1"]
+    n = int((y1 - y0 + VENT_GAP) // (VENT_W + VENT_GAP))
+    start = (y0 + y1 - n * VENT_W - (n - 1) * VENT_GAP) / 2 + VENT_W / 2
+    cut = cq.Workplane("XY")
+    for i in range(n):
+        y = start + i * (VENT_W + VENT_GAP)
+        cut = cut.union(rbox((x0 + x1) / 2, y, x1 - x0, VENT_W, VENT_W / 2 - 0.01, z0, z1))
+    return cut
+
+
+def side_slots(b, v, z):
+    """Upright cooling slots through a long side wall of the lid."""
+    cx0, _, cx1, _ = b["cav"]
+    x0, x1 = (cx1 - 0.3, cx1 + WALL + 1) if v["in"] == "right" else (cx0 - WALL - 1, cx0 + 0.3)
+    n = int((v["y1"] - v["y0"] + VENT_GAP) // (VENT_W + VENT_GAP))
+    start = (v["y0"] + v["y1"] - n * VENT_W - (n - 1) * VENT_GAP) / 2
+    cut = cq.Workplane("XY")
+    for i in range(n):
+        y = start + i * (VENT_W + VENT_GAP)
+        cut = cut.union(box(x0, y, z["split"] + LIP_H + 2, x1, y + VENT_W, z["roof_in"] - 1.5))
+    return cut
 
 
 def catch(b, z, grow, r, length):
@@ -120,7 +148,7 @@ def make_base(b, z):
     body = shell(b, WALL, fo, sp).faces("<Z").edges().chamfer(0.8)
     body = body.cut(shell(b, 0, fi, sp + 1))
     tongue = shell(b, LIP_T, sp - 1, sp + LIP_H).cut(shell(b, 0, sp - 2, sp + LIP_H + 1))
-    ridge = catch(b, z, LIP_T, SNAP, SNAP_L).cut(shell(b, 0, sp - 2, sp + 9))
+    ridge = catch(b, z, LIP_T, SNAP, b.get("catch", 12.0)).cut(shell(b, 0, sp - 2, sp + 9))
     body = body.union(tongue).union(ridge)
     for h in b["holes"]:
         x, y = h["x"], h["y"]
@@ -138,6 +166,9 @@ def make_base(b, z):
         body = body.cut(box(x - s, y - s, zt, x + s, y + s, zt + 0.4))
     for o in b["openings"]:
         body = body.cut(opening(b, o))
+    for v in b.get("vents", []):
+        if v["in"] == "base":
+            body = body.cut(slots(v, fo - 1, fi + 0.5))
     return body
 
 
@@ -147,8 +178,10 @@ def make_lid(b, z):
     body = shell(b, WALL, sp, ro).faces(">Z").edges().chamfer(1.0)
     body = body.cut(shell(b, 0, sp - 1, ri))
     body = body.cut(shell(b, LIP_T + FIT, sp - 1, sp + LIP_H + FIT))
-    body = body.cut(catch(b, z, LIP_T, SNAP + 0.15, SNAP_L + 1))
+    body = body.cut(catch(b, z, LIP_T, SNAP + 0.15, b.get("catch", 12.0) + 1))
     for h in b["holes"]:
+        if h.get("no_lid_post"):      # keeps the way free for the USB plug
+            continue
         x, y = h["x"], h["y"]
         body = body.union(cyl(x, y, POST_D, t, ri + 0.5))
         wall = cx0 - 0.5 if x - cx0 < cx1 - x else cx1 + 0.5
@@ -170,6 +203,11 @@ def make_lid(b, z):
         body = body.cut(rbox(l["x"], l["y"], l["w"], l["h"], r, ri - 0.5, ro - SKIN))
     for p in b.get("pinholes", []):
         body = body.cut(cyl(p["x"], p["y"], p.get("d", 2), ri - 1, ro + 1))
+    for v in b.get("vents", []):
+        if v["in"] == "lid":
+            body = body.cut(slots(v, ri - 0.5, ro + 1))
+        elif v["in"] in ("left", "right"):
+            body = body.cut(side_slots(b, v, z))
     return body
 
 
