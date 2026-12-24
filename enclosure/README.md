@@ -1,13 +1,16 @@
 # Printed case for the gate remote
 
-Two shells and three push buttons, sized around board v2.0. Outside size 55.3 x 87.8 x 28.4 mm, plus 1.6 mm of button.
+Two shells and three push buttons, for the optocoupler version of board v2.1. Outside size 55.3 x 87.8 x 28.4 mm, plus 1.6 mm of button.
 
 ![Assembled case](images/assembled.png)
 ![Exploded view](images/exploded.png)
+![Top view](images/top.png)
 
 **Not test printed yet.** The fit was checked in CAD only, against the 3D model of the board. Print the base and one button first, and try them with your board, your ESP32-C3 SuperMini and your LM2596 module, since those differ between makers.
 
-The case for board v1.0 is in this repo's history. It does not fit v2.0.
+**This is the v2.0 case, unchanged.** The print files are identical, so a case printed for v2.0 fits this board too. The pictures show the optocoupler board inside.
+
+The Songle relay version of the board is longer and has its own case, on its own branch.
 
 ## Files
 
