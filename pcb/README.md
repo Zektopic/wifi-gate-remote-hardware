@@ -164,7 +164,7 @@ Use a nylon screw or a plastic peg in the hole at the left of the SuperMini, bec
 | `docs/firmware-handover.md` | For whoever works on the firmware |
 | `docs/schematic.pdf` | Schematic |
 | `docs/assembly.png`, `docs/assembly-1to1.pdf` | Which part goes where, and the fit check |
-| `docs/mechanical.md` | Sizes for the case. The v2.0 case fits |
+| `docs/mechanical.md` | Sizes for the case. The one in [`../enclosure/`](../enclosure/README.md) fits, and so does a v2.0 case |
 | `docs/gate-remote.step` | 3D model for the case |
 | `docs/erc.rpt`, `docs/drc.rpt` | Check results |
 | `docs/design-checklist.md` | How the board meets the PCB design rules |
