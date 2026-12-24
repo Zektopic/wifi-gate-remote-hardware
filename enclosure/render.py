@@ -66,8 +66,10 @@ def shot(name, items, direction, size=(1500, 1100), zoom=1.0):
 
 def comp_color(n):
     if n.startswith("plunger"): return (.15, .15, .15)
+    if "lm2596" in n: return (.20, .34, .62)
+    if "capacitor" in n: return (.12, .30, .48)
     if "terminal" in n or n.startswith("J"): return (.16, .52, .32)
-    if "relay" in n or n.startswith("K"): return (.15, .3, .6)
+    if "relay" in n or n.startswith("K"): return (.10, .22, .72)
     if n.startswith("part"): return (.75, .72, .6)
     return (.35, .37, .4)
 
@@ -76,12 +78,12 @@ case = [(wp, COL.get(n, (.6, .6, .6)), 0) for n, wp in parts.items()]
 board = [(pcb, COL["pcb"], 0)] + [(wp, comp_color(n), 0) for n, wp in comps.items()]
 shot("assembled", case + board, (0.8, -1, 0.95))
 shot("assembled_back", case + board, (-0.75, 1, 0.8))
-shot("top", case, (0, 0, 1), size=(1500, 1100))
+shot("top", case, (0, 0, 1), size=(1000, 1500))
 H = z["roof_out"] - z["floor_out"]
 ex = [(parts["base"], COL["base"], -1.3 * H)] + [(w, c, 0) for w, c, _ in board]
 ex += [(wp, COL[n], 1.5 * H) for n, wp in parts.items() if n.startswith("button")]
-ex += [(parts["lid"], COL["lid"], 2.6 * H)]
-shot("exploded", ex, (0.75, -1, 0.75), size=(1300, 1700))
+ex += [(parts["lid"], COL["lid"], 3.0 * H)]
+shot("exploded", ex, (-0.75, -1, 0.7), size=(1300, 1700))
 xc = b["switches"][0]["x"]
 keep = e.box(-50, -50, -50, xc, 300, 100)
 cut = [(wp.intersect(keep), COL[n], 0) for n, wp in parts.items()]
