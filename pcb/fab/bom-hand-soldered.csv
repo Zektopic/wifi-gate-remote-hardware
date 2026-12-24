@@ -12,4 +12,6 @@ D1,SS210 (LCSC C14996),1,always
 D4,wire link,1,12 or 24 V DC
 "D2,D3,D4",SS210 (LCSC C14996),3,24 V AC
 "R41,R42,R43","10k 0805 for 24 V, 4.7k for 12 V, 2.2k for 5 V inputs",3,only for weak gate inputs
+K2,Omron G6K-2F-Y 4.5 VDC (LCSC C397193),1,"only for a normally closed STOP, with JP2 on NC"
+"OK1,OK2,OK3",GAQY212GS (LCSC C7435107) in place of LTV-356T-C,3,"only if the gate inputs carry AC, need over 2 mA or have no fixed polarity"
 "C41,C42,C43",10 nF 50 V 0603,3,only for weak gate inputs

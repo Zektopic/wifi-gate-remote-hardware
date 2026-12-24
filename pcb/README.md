@@ -1,12 +1,41 @@
-# Gate remote PCB v2.0
+# Gate remote PCB v2.1, optocoupler version
 
-A 48 x 82 mm board that carries an ESP32-C3 SuperMini, takes its power from the gate controller, and presses the controller's **Up / Stop / Down** inputs through three small relays. It runs the `wifi-gate-remote-esp-idf` firmware with its default pins.
+A 48 x 82 mm board that carries an ESP32-C3 SuperMini, takes its power from the gate controller, and presses the controller's **Up / Stop / Down** inputs through three optocouplers. It runs the `wifi-gate-remote-esp-idf` firmware with its default pins.
+
+> **One of two alternatives.** The other pull request uses Songle SRD-05VDC-SL-C relays. Both replace the Omron relays of v2.0. Merge one, not both.
 
 ![Front](docs/board-top.png) ![Back](docs/board-bottom.png) ![Angle](docs/board-angle.png)
 
 > **Not built yet.** All electrical and design rule checks pass, but no board has been made or measured. Print `docs/assembly-1to1.pdf` at 100 % and lay your own SuperMini, LM2596 module, capacitor and terminals on it before you order.
 
-**v2.0 replaces v1.0.** New: power from the gate through an LM2596 module, optional rectifier for AC, a Stop contact that can be normally open or normally closed, optional resistor positions for weak gate inputs, and much more printed on the board. The v1.0 case does not fit.
+## Is this version right for your gate?
+
+An optocoupler is a tiny transistor switch, not a contact. Measure one input with a meter before you choose: red on the input, black on its COM, nothing pressed.
+
+| You measure | This version |
+|---|---|
+| A steady DC voltage, 3 to 30 V, input and COM both known | Works as built |
+| The controller wants a **normally closed** Stop | Fit the empty relay spot K2, see below |
+| AC voltage on the inputs | Not with the LTV-356T. Fit GAQY212GS parts in the same three places |
+| More than about 2 mA when you short the input to COM through the meter | Fit GAQY212GS as well |
+
+> The current test counts as a button press, so the gate can move. Do it on the Stop input, or with everyone clear of the gate.
+
+**What it can't do, with the LTV-356T fitted:**
+
+- **It has a + and a -.** The input that sits at the higher voltage goes to the + terminal. Wired backwards on a 12 or 24 V input, the part can start conducting by itself, and the gate would see a button press. Check with a meter before you connect it.
+- **DC only.** An AC input would be seen as pressed on every other half wave.
+- **Small currents only.** Up to 2 mA it leaves about 0.4 V. At 6 mA it can leave up to 5 V, which many 24 V inputs still accept, but nothing guarantees it.
+- **It can only close a pair.** It can't hold a pair closed with the power off.
+
+### Two parts, one set of pads
+
+| Part | LCSC | Price each on Dec 24 | For |
+|---|---|---|---|
+| LTV-356T-C optocoupler | C115452 | $0.08 at 5 pieces | DC inputs up to 2 mA. Fitted by default |
+| GAQY212GS solid-state relay | C7435107 | $0.61 at 1 piece | AC or DC up to 0.5 A, either way round |
+
+Both are 4-pin SOP with 2.54 mm pitch and the same pin order, so either goes on OK1, OK2 and OK3. Three optocouplers cost about $0.24 a board, plus $0.08 for the clamps D13, D23 and D33. The three Omron relays of v2.0 cost about $5.13.
 
 ## What to fit for your gate's supply
 
@@ -33,13 +62,13 @@ J2, 0.5 A resettable fuse (F1), diodes, C4 with a surge clamp (D6), LM2596 modul
 
 C4 rides through dips while the motor starts. Calculated, not measured:
 
-| Supply | Can disappear for, average load | Worst case, Wi-Fi sending with two relays on |
+| Supply | Can disappear for, average load | Worst case, Wi-Fi sending with two outputs on |
 |---|---|---|
 | 12 V DC | 27 ms | 8 ms |
 | 24 V DC | 160 ms | 50 ms |
 | 24 V AC | 165 ms | 50 ms |
 
-A longer dip restarts the SuperMini. All three relays let go when that happens.
+These are the v2.0 figures. This version draws a little less. A longer dip restarts the SuperMini, and all three outputs let go when that happens.
 
 ## Setting the LM2596 to 5.1 V
 
@@ -63,49 +92,44 @@ The SuperMini joins its USB 5 V straight to the 5V pin, so the board can't tell 
 
 ## Gate inputs with weak pull-ups
 
-The relays are plain metal contacts, connected to nothing else on this board. That already solves most of the worry:
-
-- **Pressing is easier with a weak pull-up, not harder.** A closed contact is under 0.1 ohm. Against a 100 k pull-up it pulls the input to within microvolts of COM. The same contact works for inputs that switch to COM and for inputs that switch to +.
-- **The contact works at tiny currents.** The relay maker rates it down to 10 uA at 10 mV. A 3.3 V input with a 100 k pull-up gives 33 uA.
-- **The weak spot is the released state.** On long wires near a motor, a weakly held input can pick up noise and trigger by itself. An open relay contact doesn't leak, so it doesn't make this worse, but it can't hold the input either.
-
-For that case each channel has two empty positions:
+- **Pressing:** easy. Against a 100 k pull-up the optocoupler pulls the input to within 0.2 V of COM.
+- **Released:** the optocoupler leaks at most 0.1 uA at room temperature, its clamp at most 1 uA. On a 100 k pull-up that shifts the input by about 0.1 V. It grows when hot.
+- **Noise on long wires:** a weakly held input can trigger by itself. Each channel has two empty positions for that.
 
 | Part | Value | What it does |
 |---|---|---|
-| R41 (Up), R42 (Stop), R43 (Down) | 10 k for 24 V, 4.7 k for 12 V, 2.2 k for 5 V or 3.3 V | Holds the input firmly at the level on the **BIAS** terminal |
-| C41, C42, C43 | 10 nF 50 V | Swallows short spikes across the contact |
+| R41 (Up), R42 (Stop), R43 (Down) | 10 k for 24 V, 4.7 k for 12 V, 2.2 k for 5 V or 3.3 V | Holds the + terminal firmly at the level on the **BIAS** terminal |
+| C41, C42, C43 | 10 nF 50 V | Swallows short spikes across the pair |
 
-**BIAS** is joined to nothing on the board. Wire it to the gate controller itself:
+**BIAS** is joined to nothing on the board. When a press joins the input to COM (the usual kind), wire BIAS to the supply **that input uses**. Measure the open input first. If it reads 5 V, use a 5 V point, not the 24 V output.
 
-- Pressing joins the input to COM (the usual kind): BIAS goes to the supply **that input uses**. Measure the open input first. If it reads 5 V, use a 5 V point, not the 24 V output.
-- Pressing joins the input to +: BIAS goes to the controller's minus.
-
-Fit them only if the gate moves by itself or a long cable picks up noise.
+When a press joins the input to + instead, the + supply goes to the + terminal and the input to the - terminal. R41 to R43 can't help there, because they sit on the + side. Use GAQY212GS parts, wire the input to the + terminal and BIAS to the controller's minus.
 
 ## Stop: normally open or normally closed
 
-Many controllers want a Stop contact that is **closed** until you press it. In the manuals checked, the FAAC E124 and 844 and the Centurion D5-Evo do. The Nice MC824L accepts either kind.
+- **JP2 on NO** (as made): the optocoupler OK2 closes the pair while Stop is pressed.
+- **JP2 on NC:** for controllers that want a contact which is **closed** until you press it. In the manuals checked, the FAAC E124 and 844 and the Centurion D5-Evo do. Solder an Omron G6K-2F-Y 4.5 V relay on K2, cut the thin bridge on JP2's NO side, then join the middle pad to NC. Stop now opens the pair while pressed. With the board unpowered the pair stays closed, so the gate keeps working. OK2 can stay fitted.
 
-- **JP2 on NO** (as made): Stop closes the pair while pressed.
-- **JP2 on NC:** cut the thin bridge on the NO side, then solder the middle pad to NC. Stop now opens the pair while pressed. With the board unpowered the pair stays closed, so the gate keeps working.
+**Don't set JP2 to NC without K2.** The pair would be open all the time and the gate would not move.
 
 No firmware change is needed for either.
 
 ## Connections
 
-| Function | GPIO | Relay | J1 terminals |
+| Function | GPIO | Switch | J1 terminals |
 |---|---|---|---|
-| Up | 1 | K1 | 1 input, 2 COM |
-| Stop | 10 | K2 | 3 input, 4 COM |
-| Down | 4 | K3 | 5 input, 6 COM |
+| Up | 1 | OK1 | 1 UP+, 2 UP- |
+| Stop | 10 | OK2, or K2 | 3 ST+, 4 ST- |
+| Down | 4 | OK3 | 5 DN+, 6 DN- |
 | Bias for R41 to R43 | | | 7 |
 | Factory reset | 9 | the BOOT button on the SuperMini | |
 
-- **Rating:** 30 V DC and 1 A at most. **Never connect mains.**
-- **Buttons:** they switch the relay drivers directly, so they work without Wi-Fi or firmware.
-- **Interlock:** Up and Down pass through each other's normally closed contact. If both relays pull in, neither closes. Stop is never blocked.
-- **Settings:** leave "Active-low relay board" off, or all three relays stay on.
+- **Which is +:** with the usual kind of input, the input wire goes to + and COM to -.
+- **Rating:** 30 V DC and 2 mA with the LTV-356T. **Never connect mains.**
+- **Buttons:** they switch the drivers directly, so they work without Wi-Fi or firmware.
+- **Interlock:** the Up optocoupler gets its current through the Down driver's circuit and the other way round. If both are asked for, neither lights. It holds even if the firmware crashes with both pins high. Stop is never blocked.
+- **Lights:** each red light is in series with its optocoupler, so it shows that the output is really on.
+- **Settings:** leave "Active-low relay board" off, or the outputs stay on when idle.
 
 ## Why a module and not an LM2596 on the board
 
@@ -115,16 +139,18 @@ No firmware change is needed for either.
 | Slotted holes, 39.9 x 17.6 mm apart | Four published drawings of the common 43 x 21 mm module give 39.5 to 40.0 by 17.3 to 17.8 mm. The slots accept 38.9 to 40.9 by 17.0 to 18.2 |
 | Module far from the antenna | 20 mm at the closest, with the input side at the far end |
 | 100 V diodes, 60 V fuse | Enough for 24 V AC at its highest |
-| Drivers in the open at the top right | Every part has its name beside it. In v1.0 fourteen didn't |
+| Drivers in the open at the top right | Every part has its name beside it |
+| A surge clamp on every output | A relay contact shrugs off spikes from long wires and motors. An 80 V transistor doesn't, so D13, D23 and D33 clamp them at 58 V |
+| Transistor-output optocoupler, not a cheaper-looking half-pitch one | LTV-217 and similar have 1.27 mm pitch. This pitch lets the solid-state relay share the pads |
 
 ## Building one
 
 1. Solder the small parts, including R10, C2 and C3 under the SuperMini.
-2. Relays, with the bar on the body to the left, then buttons and terminals.
+2. OK1 to OK3, with the dot at the small triangle. Leave K2 empty unless you need a normally closed Stop. Then buttons and terminals.
 3. Supply parts from the table above. C4's + is on the left.
 4. LM2596 module, then set 5.1 V as above.
 5. SuperMini last, antenna over the notch, USB to the right. Compare its pin names with the ones on the board.
-6. JP1 cap on. Press each button and check the terminals with a meter before you connect the gate's inputs.
+6. JP1 cap on. Press each button and check the terminals before you connect the gate's inputs: meter on diode test, red on + and black on -. It should read about 0.1 to 0.7 V while pressed and open when released.
 
 A USB plug lies over the parts at the top right. They are all under 1.3 mm high.
 
@@ -138,9 +164,10 @@ Use a nylon screw or a plastic peg in the hole at the left of the SuperMini, bec
 | `docs/firmware-handover.md` | For whoever works on the firmware |
 | `docs/schematic.pdf` | Schematic |
 | `docs/assembly.png`, `docs/assembly-1to1.pdf` | Which part goes where, and the fit check |
+| `docs/mechanical.md` | Sizes for the case. The v2.0 case fits |
 | `docs/gate-remote.step` | 3D model for the case |
 | `docs/erc.rpt`, `docs/drc.rpt` | Check results |
 | `docs/design-checklist.md` | How the board meets the PCB design rules |
-| `fab/gate-remote-v2.0-gerbers.zip` | Gerber and drill files, 2 layers, 1.6 mm, 1 oz |
+| `fab/gate-remote-v2.1-opto-gerbers.zip` | Gerber and drill files, 2 layers, 1.6 mm, 1 oz |
 | `fab/bom-jlcpcb.csv`, `fab/positions-jlcpcb.csv` | For machine assembly of the small parts. Check part rotation in the fab's preview |
 | `fab/bom-hand-soldered.csv` | Everything you fit by hand, with the choices for each supply |
