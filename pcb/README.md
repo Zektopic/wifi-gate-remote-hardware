@@ -16,7 +16,7 @@ A 48 x 96.5 mm board that carries an ESP32-C3 SuperMini, takes its power from th
 
 - **Very weak inputs.** These are power relays with silver cadmium oxide contacts. Their datasheet gives no minimum current. Contacts like these can turn unreliable over the years at a few milliamps, because nothing burns the oxide film off. The Omron relays of v2.0 are rated down to 10 uA. See "Gate inputs with weak pull-ups" for what helps.
 - **Opening a welded contact.** The Up and Down interlock works on the coils. If a contact ever welds shut, it can't open it.
-- **The v2.0 case doesn't fit.** The board is 14.5 mm longer and the buttons moved. Sizes are in `docs/mechanical.md`.
+- **The v2.0 case doesn't fit.** The board is 14.5 mm longer and the buttons moved. Print the case in [`../enclosure/`](../enclosure/README.md), which is made for this board.
 
 | | Songle SRD-05VDC-SL-C | Omron G6K-2F-Y (v2.0) |
 |---|---|---|
