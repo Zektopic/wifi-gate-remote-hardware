@@ -1,12 +1,31 @@
-# Gate remote PCB v2.0
+# Gate remote PCB v2.1, Songle relay version
 
-A 48 x 82 mm board that carries an ESP32-C3 SuperMini, takes its power from the gate controller, and presses the controller's **Up / Stop / Down** inputs through three small relays. It runs the `wifi-gate-remote-esp-idf` firmware with its default pins.
+A 48 x 96.5 mm board that carries an ESP32-C3 SuperMini, takes its power from the gate controller, and presses the controller's **Up / Stop / Down** inputs through three Songle SRD-05VDC-SL-C relays. It runs the `wifi-gate-remote-esp-idf` firmware with its default pins.
+
+> **One of two alternatives.** The other pull request uses optocouplers. Both replace the Omron relays of v2.0. Merge one, not both.
 
 ![Front](docs/board-top.png) ![Back](docs/board-bottom.png) ![Angle](docs/board-angle.png)
 
 > **Not built yet.** All electrical and design rule checks pass, but no board has been made or measured. Print `docs/assembly-1to1.pdf` at 100 % and lay your own SuperMini, LM2596 module, capacitor and terminals on it before you order.
 
-**v2.0 replaces v1.0.** New: power from the gate through an LM2596 module, optional rectifier for AC, a Stop contact that can be normally open or normally closed, optional resistor positions for weak gate inputs, and much more printed on the board. The v1.0 case does not fit.
+## Is this version right for your gate?
+
+**What it does well:** the relay contacts work with AC or DC inputs, either way round, and with a normally open or normally closed Stop. No extra parts are needed for either Stop type.
+
+**What it can't promise:**
+
+- **Very weak inputs.** These are power relays with silver cadmium oxide contacts. Their datasheet gives no minimum current. Contacts like these can turn unreliable over the years at a few milliamps, because nothing burns the oxide film off. The Omron relays of v2.0 are rated down to 10 uA. See "Gate inputs with weak pull-ups" for what helps.
+- **Opening a welded contact.** The Up and Down interlock works on the coils. If a contact ever welds shut, it can't open it.
+- **The v2.0 case doesn't fit.** The board is 14.5 mm longer and the buttons moved. Print the case in [`../enclosure/`](../enclosure/README.md), which is made for this board.
+
+| | Songle SRD-05VDC-SL-C | Omron G6K-2F-Y (v2.0) |
+|---|---|---|
+| Price each, LCSC, Dec 24 | $0.44 at 1, $0.30 at 30 | $1.71 at 1 |
+| Three on a board | $1.33, or $0.89 when you buy 30 | $5.13 |
+| Coil | 71 mA | 23 mA |
+| Size | 19.2 x 15.6 x 15.8 mm | 10 x 6.5 x 5.6 mm |
+
+**The relay's label says 10 A 250 V AC. This board does not.** Its tracks and spacing are for low-voltage button inputs only.
 
 ## What to fit for your gate's supply
 
@@ -29,26 +48,28 @@ The same table is printed on the board. D1 to D4 are left empty by the assembly 
 
 ### Power path
 
-J2, 0.5 A resettable fuse (F1), diodes, C4 with a surge clamp (D6), LM2596 module set to 5.1 V, link JP1, diode D5, then the SuperMini's 5V pin (about 4.7 V).
+J2, 0.5 A resettable fuse (F1), diodes, C4 with a surge clamp (D6), LM2596 module set to 5.3 V, link JP1, diode D5, then the SuperMini's 5V pin (about 4.9 V).
 
 C4 rides through dips while the motor starts. Calculated, not measured:
 
 | Supply | Can disappear for, average load | Worst case, Wi-Fi sending with two relays on |
 |---|---|---|
-| 12 V DC | 27 ms | 8 ms |
-| 24 V DC | 160 ms | 50 ms |
-| 24 V AC | 165 ms | 50 ms |
+| 12 V DC | 26 ms | 7 ms |
+| 24 V DC | 155 ms | 41 ms |
+| 24 V AC | 160 ms | 41 ms |
 
 A longer dip restarts the SuperMini. All three relays let go when that happens.
 
-## Setting the LM2596 to 5.1 V
+## Setting the LM2596 to 5.3 V
 
 Do this **before** the SuperMini is fitted. A new module can put out 20 V.
+
+It is 5.3 V here, not the 5.1 V of v2.0. The relays need up to 3.75 V to pull in when cold and about 4.5 V with a 70 C coil, and D5 takes 0.3 to 0.45 V on the way.
 
 1. Leave the cap off JP1.
 2. Fit the module, matching its printed IN+, IN-, OUT+ and OUT- to the board. Terminal positions are the same on the drawings I compared, but check yours.
 3. Power J2.
-4. Measure between JP1 pin 1 (the square pad, next to the SuperMini) and G. Turn the blue trimmer until it reads 5.0 to 5.2 V. It can take many turns.
+4. Measure between JP1 pin 1 (the square pad, next to the SuperMini) and G. Turn the blue trimmer until it reads 5.2 to 5.4 V. It can take many turns.
 5. Switch off, fit the SuperMini, put the cap on JP1.
 
 Put a drop of nail varnish on the trimmer so it can't drift.
@@ -63,25 +84,25 @@ The SuperMini joins its USB 5 V straight to the 5V pin, so the board can't tell 
 
 ## Gate inputs with weak pull-ups
 
-The relays are plain metal contacts, connected to nothing else on this board. That already solves most of the worry:
+The relays are plain metal contacts, connected to nothing else on this board. A closed contact pulls even a very weak input all the way to COM, and an open one doesn't leak.
 
-- **Pressing is easier with a weak pull-up, not harder.** A closed contact is under 0.1 ohm. Against a 100 k pull-up it pulls the input to within microvolts of COM. The same contact works for inputs that switch to COM and for inputs that switch to +.
-- **The contact works at tiny currents.** The relay maker rates it down to 10 uA at 10 mV. A 3.3 V input with a 100 k pull-up gives 33 uA.
-- **The weak spot is the released state.** On long wires near a motor, a weakly held input can pick up noise and trigger by itself. An open relay contact doesn't leak, so it doesn't make this worse, but it can't hold the input either.
-
-For that case each channel has two empty positions:
+The doubt is the contact itself at tiny currents, as described at the top. Three things help, and each channel has the empty positions for them:
 
 | Part | Value | What it does |
 |---|---|---|
-| R41 (Up), R42 (Stop), R43 (Down) | 10 k for 24 V, 4.7 k for 12 V, 2.2 k for 5 V or 3.3 V | Holds the input firmly at the level on the **BIAS** terminal |
-| C41, C42, C43 | 10 nF 50 V | Swallows short spikes across the contact |
+| R41 (Up), R42 (Stop), R43 (Down) | 5.6 k for 24 V, 2.7 k for 12 V, 1 k for 5 V or 3.3 V | Holds the input firmly at the level on the **BIAS** terminal, and sends about 3 to 5 mA through the contact |
+| C41, C42, C43 | 10 nF 50 V | Swallows short spikes, and gives the contact a small pulse each time it closes |
+
+Use 0805 parts rated 0.125 W for R41 to R43. 5.6 k on 24 V turns 0.1 W into heat while pressed.
 
 **BIAS** is joined to nothing on the board. Wire it to the gate controller itself:
 
 - Pressing joins the input to COM (the usual kind): BIAS goes to the supply **that input uses**. Measure the open input first. If it reads 5 V, use a 5 V point, not the 24 V output.
 - Pressing joins the input to +: BIAS goes to the controller's minus.
 
-Fit them only if the gate moves by itself or a long cable picks up noise.
+On AC inputs leave all six empty.
+
+If your inputs are weak and you want to be sure, v2.0 with the Omron relays or the optocoupler version is the better choice.
 
 ## Stop: normally open or normally closed
 
@@ -104,7 +125,7 @@ No firmware change is needed for either.
 
 - **Rating:** 30 V DC and 1 A at most. **Never connect mains.**
 - **Buttons:** they switch the relay drivers directly, so they work without Wi-Fi or firmware.
-- **Interlock:** Up and Down pass through each other's normally closed contact. If both relays pull in, neither closes. Stop is never blocked.
+- **Interlock:** transistors Q4 and Q5 hold the Up and Down drivers off while both are asked for, so neither relay pulls in. It works without firmware. Stop is never blocked.
 - **Settings:** leave "Active-low relay board" off, or all three relays stay on.
 
 ## Why a module and not an LM2596 on the board
@@ -115,14 +136,16 @@ No firmware change is needed for either.
 | Slotted holes, 39.9 x 17.6 mm apart | Four published drawings of the common 43 x 21 mm module give 39.5 to 40.0 by 17.3 to 17.8 mm. The slots accept 38.9 to 40.9 by 17.0 to 18.2 |
 | Module far from the antenna | 20 mm at the closest, with the input side at the far end |
 | 100 V diodes, 60 V fuse | Enough for 24 V AC at its highest |
-| Drivers in the open at the top right | Every part has its name beside it. In v1.0 fourteen didn't |
+| Drivers in the open at the top right | Every part has its name beside it |
+| 96.5 mm long | Three of these relays need 60 mm in a row. The board stays under 100 mm, the size limit for the cheapest price at many board makers |
+| Interlock on the coils, not the contacts | v2.0 used the second contact set of each relay for it. These relays have only one set |
 
 ## Building one
 
 1. Solder the small parts, including R10, C2 and C3 under the SuperMini.
-2. Relays, with the bar on the body to the left, then buttons and terminals.
+2. Buttons, relays, terminals. The relays only fit one way.
 3. Supply parts from the table above. C4's + is on the left.
-4. LM2596 module, then set 5.1 V as above.
+4. LM2596 module, then set 5.3 V as above.
 5. SuperMini last, antenna over the notch, USB to the right. Compare its pin names with the ones on the board.
 6. JP1 cap on. Press each button and check the terminals with a meter before you connect the gate's inputs.
 
@@ -138,9 +161,10 @@ Use a nylon screw or a plastic peg in the hole at the left of the SuperMini, bec
 | `docs/firmware-handover.md` | For whoever works on the firmware |
 | `docs/schematic.pdf` | Schematic |
 | `docs/assembly.png`, `docs/assembly-1to1.pdf` | Which part goes where, and the fit check |
+| `docs/mechanical.md` | Sizes for the case, and what moved since v2.0 |
 | `docs/gate-remote.step` | 3D model for the case |
 | `docs/erc.rpt`, `docs/drc.rpt` | Check results |
 | `docs/design-checklist.md` | How the board meets the PCB design rules |
-| `fab/gate-remote-v2.0-gerbers.zip` | Gerber and drill files, 2 layers, 1.6 mm, 1 oz |
+| `fab/gate-remote-v2.1-songle-gerbers.zip` | Gerber and drill files, 2 layers, 1.6 mm, 1 oz |
 | `fab/bom-jlcpcb.csv`, `fab/positions-jlcpcb.csv` | For machine assembly of the small parts. Check part rotation in the fab's preview |
 | `fab/bom-hand-soldered.csv` | Everything you fit by hand, with the choices for each supply |

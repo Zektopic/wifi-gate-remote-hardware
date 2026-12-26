@@ -32,6 +32,7 @@ PILOT_L = 8.0
 PEG_D = 1.9               # printed peg used in place of a screw near the antenna
 RIB = 1.2                 # ribs that tie the lid posts to the side walls
 SKIN = 0.4                # plastic left over the lights
+TUBE_T = 0.8              # wall of the light tubes
 KNOCK = 0.8               # plastic left over a closed opening, to cut out with a knife
 VENT_W, VENT_GAP = 1.8, 2.2   # cooling slots and the bars between them
 # buttons
@@ -64,6 +65,12 @@ def load(path):
     b["cav"] = (-GAP - room.get("left", 0), -GAP - room.get("bottom", 0),
                 b["board"]["w"] + GAP + room.get("right", 0), d + GAP + room.get("top", 0))
     return b
+
+
+def cap_size(b, s):
+    """Centre, width, depth and guide wall of a button cap. board.json can override them."""
+    c = b.get("button", {})
+    return s["x"] + c.get("dx", 0), s["y"], c.get("w", BTN_X), c.get("h", BTN_Y), c.get("flange", FL_X), c.get("guide", GUIDE_T)
 
 
 def levels(b):
@@ -186,13 +193,19 @@ def make_lid(b, z):
         body = body.union(cyl(x, y, POST_D, t, ri + 0.5))
         wall = cx0 - 0.5 if x - cx0 < cx1 - x else cx1 + 0.5
         body = body.union(box(min(x, wall), y - RIB / 2, sp + LIP_H + FIT + 0.4, max(x, wall), y + RIB / 2, ri + 0.5))
-    ix, iy = BTN_X + 2 * BTN_FIT, BTN_Y + 2 * BTN_FIT
     for s in b["switches"]:
         zg = t + s["top"] + REST + FL_T + PLAY
-        guide = rbox(s["x"], s["y"], ix + 2 * GUIDE_T, iy + 2 * GUIDE_T, BTN_R + BTN_FIT + GUIDE_T, zg, ri + 0.5)
+        x, y, w, h, _, g = cap_size(b, s)
+        guide = rbox(x, y, w + 2 * (BTN_FIT + g), h + 2 * (BTN_FIT + g), BTN_R + BTN_FIT + g, zg, ri + 0.5)
         body = body.union(guide.intersect(shell(b, 0.5, zg - 1, ro)))
+    for l in b.get("leds", []):      # optional tube that leads the light up to its window
+        if "tube" in l:
+            tube = box(l["x"] - l["w"] / 2 - TUBE_T, l["y"] - l["h"] / 2 - TUBE_T, t + l["tube"],
+                       l["x"] + l["w"] / 2 + TUBE_T, l["y"] + l["h"] / 2 + TUBE_T, ri + 0.5)
+            body = body.union(tube)
     for s in b["switches"]:
-        body = body.cut(rbox(s["x"], s["y"], ix, iy, BTN_R + BTN_FIT, t + s["top"], ro + 1))
+        x, y, w, h, _, _ = cap_size(b, s)
+        body = body.cut(rbox(x, y, w + 2 * BTN_FIT, h + 2 * BTN_FIT, BTN_R + BTN_FIT, t + s["top"], ro + 1))
     for h in b["holes"]:
         d, top = (PEG_D + 0.4, t + 1.6) if h.get("peg") else (PILOT_D, t + PILOT_L)
         body = body.cut(cyl(h["x"], h["y"], d, t - 1, top))
@@ -200,7 +213,8 @@ def make_lid(b, z):
         body = body.cut(opening(b, o))
     for l in b.get("leds", []):      # window with a thin skin, printed flat on the bed
         r = min(l["w"], l["h"]) / 2 - 0.01
-        body = body.cut(rbox(l["x"], l["y"], l["w"], l["h"], r, ri - 0.5, ro - SKIN))
+        low = t + l["tube"] - 1 if "tube" in l else ri - 0.5
+        body = body.cut(rbox(l["x"], l["y"], l["w"], l["h"], r, low, ro - SKIN))
     for p in b.get("pinholes", []):
         body = body.cut(cyl(p["x"], p["y"], p.get("d", 2), ri - 1, ro + 1))
     for v in b.get("vents", []):
@@ -221,9 +235,10 @@ def icon(name, x, y, z0):
 
 def make_button(b, z, s):
     z0, top = b["t"] + s["top"] + REST, z["roof_out"] + PROUD
-    cap = rbox(s["x"], s["y"], BTN_X, BTN_Y, BTN_R, z0, top).faces(">Z").edges().chamfer(0.6)
-    flange = rbox(s["x"], s["y"], BTN_X + 2 * FL_X, BTN_Y + 2 * FL_Y, BTN_R + FL_Y, z0, z0 + FL_T)
-    return cap.union(flange).cut(icon(s["name"], s["x"], s["y"], top - 0.6))
+    x, y, w, h, fx, _ = cap_size(b, s)
+    cap = rbox(x, y, w, h, BTN_R, z0, top).faces(">Z").edges().chamfer(0.6)
+    flange = rbox(x, y, w + 2 * fx, h + 2 * FL_Y, BTN_R + FL_Y, z0, z0 + FL_T)
+    return cap.union(flange).cut(icon(s["name"], x, y, top - 0.6))
 
 
 def make_board(b):

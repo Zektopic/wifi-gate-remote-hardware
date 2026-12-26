@@ -328,7 +328,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.8,
+        "track_width": 0.6,
         "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
@@ -401,10 +401,6 @@
       },
       {
         "netclass": "Contacts",
-        "pattern": "/UP_X"
-      },
-      {
-        "netclass": "Contacts",
         "pattern": "/ST_A"
       },
       {
@@ -418,10 +414,6 @@
       {
         "netclass": "Contacts",
         "pattern": "/DN_B"
-      },
-      {
-        "netclass": "Contacts",
-        "pattern": "/DN_X"
       },
       {
         "netclass": "Contacts",
