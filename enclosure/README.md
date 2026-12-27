@@ -22,6 +22,14 @@ This case only fits the Songle version. The v2.0 board and the optocoupler versi
 
 `step/case_assembled.step` holds all five parts in place. The source is `enclosure.py`, and every board number is in `board.json`.
 
+## FreeCAD
+
+[`freecad/gate-remote-case.FCStd`](freecad/gate-remote-case.FCStd) holds the five parts in place round board v2.1, Songle version. The case and the board are separate, coloured parts in it. They are plain solids without a history of steps, so you can measure, cut and add to them, but not change a number and rebuild. For that, use the script.
+
+Checked in FreeCAD 1.1.3, apart from the script's own checks: every part is one closed solid, no part of the case touches the board, the screw holes line up, and the case goes together in the order below. FreeCAD and CadQuery use the same geometry engine, so this does not replace a test print. Nothing has been printed yet.
+
+![The case in FreeCAD](images/freecad.png)
+
 ## Printing
 
 - PETG or ASA. The LM2596 and the relay coils give off some heat and PLA softens in a hot spot, so don't use PLA.

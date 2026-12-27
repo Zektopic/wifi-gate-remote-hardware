@@ -46,7 +46,7 @@ The relay's label says 10 A 250 V AC. **The board isn't made for that**, only fo
 | [`pcb/`](pcb/README.md) | Board guide, KiCad 10 project, [schematic](pcb/docs/schematic.pdf), [part placement](pcb/docs/assembly.png) |
 | [`pcb/fab/`](pcb/fab) | Factory files: Gerbers, part lists, positions |
 | [`pcb/docs/firmware-handover.md`](pcb/docs/firmware-handover.md) | Pins, tests and suggestions for the firmware |
-| [`enclosure/`](enclosure/README.md) | Case guide, [STL](enclosure/stl) to print, [STEP](enclosure/step) to edit |
+| [`enclosure/`](enclosure/README.md) | Case guide, [STL](enclosure/stl) to print, [STEP](enclosure/step) and [FreeCAD](enclosure/freecad) to edit |
 
 ## Make one
 
